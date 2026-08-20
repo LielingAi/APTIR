@@ -1,0 +1,190 @@
+# Dynamic Behavior Exploit Chain Rules
+# Match parent-child process chains against known CVE exploitation patterns.
+# Each rule defines a sequence of process creation steps that constitute an exploit chain.
+
+rules:
+  # --- Office Exploit Chains ---
+
+  - name: office_equation_editor_rce
+    cves: [CVE-2017-11882, CVE-2018-0802]
+    description: "Office Equation Editor stack buffer overflow leading to arbitrary code execution"
+    confidence: high
+    mitre:
+      tactic: execution
+      technique: T1203
+      technique_name: "Exploitation for Client Execution"
+    behavior_chain:
+      - parent_image: ["winword.exe", "excel.exe", "powerpnt.exe", "mspub.exe"]
+        child_image: ["eqnedt32.exe"]
+      - parent_image: ["eqnedt32.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe"]
+
+  - name: office_mshtml_rce
+    cves: [CVE-2021-40444]
+    description: "Office MSHTML remote code execution via malicious ActiveX control"
+    confidence: high
+    mitre:
+      tactic: execution
+      technique: T1203
+      technique_name: "Exploitation for Client Execution"
+    behavior_chain:
+      - parent_image: ["winword.exe", "excel.exe", "powerpnt.exe"]
+        child_image: ["mshtml.dll"]
+      - parent_image: ["winword.exe", "excel.exe", "powerpnt.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "mshta.exe"]
+
+  - name: office_macro_powershell
+    cves: []
+    description: "Office application spawning PowerShell — possible macro-based execution"
+    confidence: high
+    mitre:
+      tactic: execution
+      technique: T1059.001
+      technique_name: "PowerShell"
+    behavior_chain:
+      - parent_image: ["winword.exe", "excel.exe", "powerpnt.exe", "mspub.exe", "visio.exe"]
+        child_image: ["powershell.exe", "pwsh.exe"]
+
+  - name: office_macro_cmd
+    cves: []
+    description: "Office application spawning cmd.exe — possible macro-based execution"
+    confidence: medium
+    mitre:
+      tactic: execution
+      technique: T1059.003
+      technique_name: "Windows Command Shell"
+    behavior_chain:
+      - parent_image: ["winword.exe", "excel.exe", "powerpnt.exe", "mspub.exe"]
+        child_image: ["cmd.exe"]
+
+  # --- PDF Exploit Chains ---
+
+  - name: pdf_reader_shell_spawn
+    cves: []
+    description: "PDF reader application spawning shell process"
+    confidence: medium
+    mitre:
+      tactic: execution
+      technique: T1203
+      technique_name: "Exploitation for Client Execution"
+    behavior_chain:
+      - parent_image: ["acrobat.exe", "acrord32.exe", "acrobatreader.exe", "foxitreader.exe", "sumatrapdf.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe"]
+
+  - name: pdf_reader_wscript
+    cves: []
+    description: "PDF reader spawning Windows Script Host — possible JavaScript exploit"
+    confidence: high
+    mitre:
+      tactic: execution
+      technique: T1059.007
+      technique_name: "JavaScript"
+    behavior_chain:
+      - parent_image: ["acrobat.exe", "acrord32.exe", "acrobatreader.exe"]
+        child_image: ["wscript.exe", "cscript.exe"]
+
+  # --- Browser Exploit Chains ---
+
+  - name: browser_sandbox_escape
+    cves: []
+    description: "Browser spawning unexpected child process — possible sandbox escape or exploit"
+    confidence: medium
+    mitre:
+      tactic: execution
+      technique: T1203
+      technique_name: "Exploitation for Client Execution"
+    behavior_chain:
+      - parent_image: ["chrome.exe", "firefox.exe", "msedge.exe", "iexplore.exe", "opera.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe", "regsvr32.exe", "rundll32.exe"]
+
+  - name: browser_child_notepad_calc
+    cves: []
+    description: "Browser spawning notepad/calc — common renderer exploit test payload"
+    confidence: medium
+    mitre:
+      tactic: execution
+      technique: T1203
+      technique_name: "Exploitation for Client Execution"
+    behavior_chain:
+      - parent_image: ["chrome.exe", "firefox.exe", "msedge.exe", "iexplore.exe"]
+        child_image: ["notepad.exe", "calc.exe", "calc.exe"]
+
+  # --- Web Server Exploit Chains ---
+
+  - name: iis_webshell_execution
+    cves: []
+    description: "IIS worker process spawning shell — possible WebShell or IIS exploit"
+    confidence: high
+    mitre:
+      tactic: execution
+      technique: T1059
+      technique_name: "Command and Scripting Interpreter"
+    behavior_chain:
+      - parent_image: ["w3wp.exe", "iisexpress.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe"]
+
+  - name: tomcat_webshell
+    cves: []
+    description: "Tomcat/Java process spawning shell — possible WebShell"
+    confidence: high
+    mitre:
+      tactic: execution
+      technique: T1059
+      technique_name: "Command and Scripting Interpreter"
+    behavior_chain:
+      - parent_image: ["java.exe", "javaw.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe", "sh.exe", "bash.exe"]
+
+  # --- Living Off The Land ---
+
+  - name: lolbin_rundll32_suspicious
+    cves: []
+    description: "rundll32.exe executing without standard DLL argument pattern"
+    confidence: medium
+    mitre:
+      tactic: defense_evasion
+      technique: T1218.011
+      technique_name: "Rundll32"
+    behavior_chain:
+      - parent_image: ["rundll32.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe", "mshta.exe"]
+
+  - name: lolbin_mshta_suspicious
+    cves: []
+    description: "mshta.exe executing — possible HTML Application payload"
+    confidence: medium
+    mitre:
+      tactic: defense_evasion
+      technique: T1218.005
+      technique_name: "Mshta"
+    behavior_chain:
+      - parent_image: ["mshta.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe"]
+
+  # --- Privilege Escalation ---
+
+  - name: uac_bypass_cmstp
+    cves: []
+    description: "cmstp.exe spawning child process — possible UAC bypass"
+    confidence: medium
+    mitre:
+      tactic: privilege_escalation
+      technique: T1548.002
+      technique_name: "Bypass User Access Control"
+    behavior_chain:
+      - parent_image: ["cmstp.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe"]
+
+  # --- Persistence / C2 ---
+
+  - name: schtasks_persistence
+    cves: []
+    description: "schtasks.exe creating scheduled task — possible persistence"
+    confidence: low
+    mitre:
+      tactic: persistence
+      technique: T1053.005
+      technique_name: "Scheduled Task/Job: Scheduled Task"
+    behavior_chain:
+      - parent_image: ["schtasks.exe"]
+        child_image: ["cmd.exe", "powershell.exe", "pwsh.exe"]

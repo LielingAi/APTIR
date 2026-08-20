@@ -1,0 +1,136 @@
+version: 1
+rules:
+  - name: powershell_encodedcommand
+    enabled: true
+    needle: encodedcommand
+    severity: high
+    title: PowerShell encoded command
+    description: Encoded PowerShell command line observed in collected evidence.
+    stage: execution
+    technique: T1059.001
+
+  - name: powershell_invoke_expression
+    enabled: true
+    needle: invoke-expression
+    severity: high
+    title: PowerShell Invoke-Expression
+    description: PowerShell dynamic execution pattern observed.
+    stage: execution
+    technique: T1059.001
+
+  - name: certutil_usage
+    enabled: true
+    needle: certutil
+    severity: medium
+    title: Certutil utility usage
+    description: certutil may indicate living-off-the-land download or decoding behavior.
+    stage: defense_evasion
+    technique: T1140
+
+  - name: rundll32_execution
+    enabled: true
+    needle: rundll32
+    severity: medium
+    title: rundll32 execution
+    description: rundll32 may indicate DLL proxy execution or LOLBin abuse.
+    stage: execution
+    technique: T1218.011
+
+  - name: mshta_execution
+    enabled: true
+    needle: mshta
+    severity: high
+    title: mshta execution
+    description: mshta is frequently abused for script execution.
+    stage: execution
+    technique: T1218.005
+
+  - name: regsvr32_execution
+    enabled: true
+    needle: regsvr32
+    severity: medium
+    title: regsvr32 execution
+    description: regsvr32 may indicate proxy execution or scriptlet abuse.
+    stage: execution
+    technique: T1218.010
+
+  - name: php_base64_webshell
+    enabled: true
+    needle: base64_decode
+    severity: high
+    title: Possible PHP webshell encoding
+    description: base64_decode appears in evidence and may indicate encoded PHP payloads.
+    stage: persistence
+    technique: T1505.003
+
+  - name: dynamic_eval
+    enabled: true
+    needle: "eval("
+    severity: high
+    title: Dynamic code evaluation
+    description: Dynamic eval pattern observed in evidence.
+    stage: execution
+    technique: T1059
+
+  - name: windows_cmd_execution
+    enabled: true
+    needle: "cmd.exe /c"
+    severity: high
+    title: Windows command shell execution
+    description: cmd.exe command execution observed.
+    stage: execution
+    technique: T1059.003
+
+  - name: linux_bash_execution
+    enabled: true
+    needle: "/bin/bash -c"
+    severity: high
+    title: Linux shell execution
+    description: bash command execution observed.
+    stage: execution
+    technique: T1059.004
+
+  - name: curl_usage
+    enabled: true
+    needle: "curl "
+    severity: medium
+    title: curl usage
+    description: curl usage may indicate payload download or exfiltration.
+    stage: command_and_control
+    technique: T1105
+
+  - name: wget_usage
+    enabled: true
+    needle: "wget "
+    severity: medium
+    title: wget usage
+    description: wget usage may indicate payload download.
+    stage: command_and_control
+    technique: T1105
+
+  - name: ssh_authorized_keys
+    enabled: true
+    needle: authorized_keys
+    severity: high
+    title: SSH authorized_keys reference
+    description: authorized_keys reference may indicate SSH persistence.
+    stage: persistence
+    technique: T1098.004
+
+  - name: scheduled_task
+    enabled: true
+    needle: schtasks
+    severity: medium
+    title: Scheduled task reference
+    description: Scheduled task evidence may indicate persistence.
+    stage: persistence
+    technique: T1053
+
+  - name: mimikatz_reference
+    enabled: true
+    needle: mimikatz
+    severity: critical
+    title: Credential theft tool reference
+    description: Mimikatz reference observed in evidence.
+    stage: credential_access
+    technique: T1003

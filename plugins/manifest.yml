@@ -1,0 +1,15 @@
+plugins:
+- name: quick_scan
+  version: '1.0'
+  type: yaml
+  path: quick_scan.yml
+  description: 'Rapid sample analysis: parse, extract IOCs, generate YARA rules'
+  permissions:
+  - executetool
+- name: lazarus_hunter
+  version: '1.0'
+  type: yaml
+  path: lazarus_hunter.yml
+  description: Lazarus APT group specialized investigation workflow
+  permissions:
+  - executetool

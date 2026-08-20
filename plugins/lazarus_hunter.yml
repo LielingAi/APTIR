@@ -1,0 +1,61 @@
+name: lazarus_hunter
+version: "1.0"
+description: "Lazarus APT group specialized investigation workflow"
+
+llm_knowledge: |
+  You are investigating a sample potentially linked to the Lazarus APT group (also known as Hidden Cobra, Zinc, Diamond Sleet).
+  
+  Known TTPs:
+  - T1566.001: Spearphishing attachments (HWP, DOC with EPS exploits)
+  - T1055.001: Process injection via SetWindowLong callback
+  - T1547.001: Registry Run keys persistence (HKCU\Software\Microsoft\Windows\CurrentVersion\Run)
+  - T1071.001: Custom protocol C2 using RC4 encryption
+  - T1059.003: Windows Command Shell for lateral movement
+  
+  Known IOCs:
+  - C2 domains often registered with .space, .info, .club TLDs
+  - Use of RC4 encryption for C2 communication
+  - Hardcoded C2 IPs in 203.0.113.x and 45.x.x.x ranges
+  
+  Typical attack flow:
+  1. Phishing email with malicious Word/HWP document
+  2. Embedded EPS/Equation exploit drops downloader
+  3. Downloader fetches backdoor from C2
+  4. Backdoor establishes persistence via Run key
+  5. Lateral movement with cmd.exe / psexec
+  
+  Investigation priorities:
+  - Check for embedded objects in document structure
+  - Look for Run key registry modifications
+  - Extract URLs/IPs from binary strings
+  - Analyze network PCAP for RC4-encrypted traffic patterns
+
+llm_sop: |
+  1. Parse the sample file structure (check for HWP/DOC format, embedded OLE/EPS objects)
+  2. Extract all IOCs (URLs, IPs, hashes, domains) 
+  3. Check historical cases for similar IOCs (RAG knowledge search)
+  4. Execute hunting rules for known Lazarus patterns
+  5. Generate YARA rules for any novel indicators found
+  6. Reconstruct the full attack chain and map to MITRE ATT&CK
+  
+  Critical: Lazarus often uses Korean-language file names and working hours aligned with UTC+9.
+
+steps:
+  - tool: evidence_parse_sample
+    args:
+      evidence_id: "$evidence_id"
+
+  - tool: evidence_extract_iocs
+    args:
+      evidence_id: "$evidence_id"
+
+  - tool: knowledge_search_history
+    args: {}
+
+  - tool: hunt_run_rules
+    args: {}
+    run_if_findings: true
+
+  - tool: rules_generate_yara
+    args:
+      target: "all"

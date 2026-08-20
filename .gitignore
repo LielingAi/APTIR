@@ -1,0 +1,40 @@
+/target/
+/cases/
+*.pdb
+
+# 敏感文件（密钥 / 证书 / 环境变量）
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
+*.secret
+*.credentials
+
+# IDE / tooling
+.workbuddy/
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Claude / Rust 工具链本地产物
+.claude/
+.cargo/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Development scripts & logs
+*.py
+clippy_errors*.txt
+clippy_fix*.txt
+compile_errors*.txt
+APTIR-STATUS.md
+AUDIT-REPORT.md
+zhishi_files/

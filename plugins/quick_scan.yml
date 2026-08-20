@@ -1,0 +1,23 @@
+name: quick_scan
+version: "1.0"
+description: "Rapid sample analysis: parse, extract IOCs, generate YARA rules"
+
+steps:
+  - label: "Parse sample"
+    tool: evidence_parse_sample
+    args:
+      evidence_id: "$evidence_id"
+
+  - label: "Extract IOCs"
+    tool: evidence_extract_iocs
+    args:
+      evidence_id: "$evidence_id"
+
+  - label: "Query similar cases"
+    tool: knowledge_search_history
+    args: {}
+
+  - label: "Generate YARA rules"
+    tool: rules_generate_yara
+    args:
+      target: "all"

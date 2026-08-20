@@ -1,0 +1,21 @@
+cases_dir = "cases"
+rules_dir = "rules"
+output_format = "jsonl"
+
+[scan_depth]
+max_file_size_mb = 10
+max_depth = 20
+follow_symlinks = false
+
+[pipeline]
+strict = true
+default_mode = "full"
+
+[report]
+generate_html = true
+generate_markdown = true
+
+[hunting]
+yara_enabled = true
+proc_enabled = true
+fsdeep_enabled = true

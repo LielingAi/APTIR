@@ -1,0 +1,38 @@
+[package]
+name = "aptir"
+version = "0.3.2"
+edition = "2021"
+description = "APT-grade LLM-native single-operator DFIR and attribution workbench"
+authors = ["APTIR Contributors"]
+license = "MIT OR Apache-2.0"
+keywords = ["dfir", "forensics", "apt", "malware", "llm", "incident-response", "yara"]
+categories = ["command-line-utilities", "development-tools::debugging"]
+readme = "README.md"
+repository = "https://github.com/LielingAi/APTIR"
+rust-version = "1.87"
+
+[dependencies]
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+sha2 = "0.10"
+walkdir = "2"
+zip = { version = "0.6", default-features = false, features = ["deflate"] }
+flate2 = "1"
+aes = "0.8"
+ctr = "0.9"
+toml = "0.8"
+dirs = "5"
+sysinfo = "0.33"
+notify = "7"
+ctrlc = "3"
+rand = { version = "0.10.1", default-features = false, features = ["std", "thread_rng"] }
+yara-x = { version = "1.15.0", default-features = false, features = ["constant-folding","exact-atoms","fast-regexp","inventory","pe-module","elf-module","hash-module","math-module","string-module","time-module"] }
+ureq = { version = "3", default-features = false, features = ["json", "rustls"] }
+shlex = "1.3"
+iced-x86 = "1.21"
+evtx = "0.11.2"
+log = "0.4"
+env_logger = { version = "0.11", default-features = false, features = ["auto-color", "humantime"] }
+wasmtime = { version = "40", default-features = false, features = ["cranelift", "runtime", "wat"] }
